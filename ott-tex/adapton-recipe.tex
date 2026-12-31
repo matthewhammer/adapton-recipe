@@ -542,6 +542,70 @@ define the reference semantics for navigating space and time, including
 how time navigation ``buffers'' updates in a separate region.
 
 
+\subsection{Namespaces and antichains}
+\label{sec:antichains}
+
+Suppose a tree traversal calls the same routine on the left and right
+subtrees.  Both calls use the local symbol $\mathrm{result}$.
+Can each call safely choose names for its own recursive calls without
+knowing how the other call chooses names?
+
+Consider a naming discipline in which each call writes only within its
+assigned subspace.  From a common starting space, record each step into
+a subspace as one symbol.  For example, $\mathrm{left}/\mathrm{result}$
+records two steps.  A step can itself be a compound symbol.  We compare
+paths by whole steps, so the order we use is the prefix order on paths,
+not the subterm order on symbol trees.
+
+\paragraph{A namespace as a function.}
+Write $p/q$ for path concatenation and $p\preceq r$ when $r=p/q$
+for some path $q$, possibly empty.  The namespace rooted at $p$ is
+the function
+\[
+  X_p(q)=p/q, \qquad
+  \operatorname{im}(X_p)=\{r\mid p\preceq r\}.
+\]
+Cancelling the common prefix $p$ shows that $X_p$ is injective.
+It also shows that $q\preceq r$ exactly when $X_p(q)\preceq X_p(r)$.
+This is the sense in which space is fractal.  Each subspace reproduces
+the entire prefix order, and nesting namespaces gives
+$X_p\circ X_q=X_{p/q}$.
+
+\paragraph{When are two namespaces apart?}
+Distinct roots alone do not suffice.  The roots $\mathrm{left}$ and
+$\mathrm{left}/\mathrm{result}$ differ, yet the first call can name
+the second root by writing at $\mathrm{result}$.
+The exact criterion is
+\[
+  \operatorname{im}(X_p)\cap\operatorname{im}(X_q)=\emptyset
+  \quad\Longleftrightarrow\quad
+  p\not\preceq q \ \text{and}\ q\not\preceq p.
+\]
+Indeed, any shared path would have both roots as prefixes, and any two
+prefixes of one path are comparable.  Conversely, if the roots are
+comparable, the longer path belongs to both images.
+
+\paragraph{Antichains compose.}
+An \emph{antichain} is a set of pairwise incomparable paths.
+The caller assigns each call a different root from an antichain $A$.
+Each call at $a$ independently chooses a local antichain $B_a$.
+Then the global set of roots
+\[
+  \bigcup_{a\in A} X_a[B_a],
+  \qquad X_a[B_a]=\{X_a(b)\mid b\in B_a\},
+\]
+is again an antichain.  Within one call, cancelling the common prefix
+reduces the claim to the local antichain property.  Across calls,
+comparable paths would make both caller-assigned roots prefixes of
+the longer path, contradicting their incomparability.
+
+Thus the traversal can reserve the three one-step paths
+$\mathrm{result}$, $\mathrm{left}$ and $\mathrm{right}$ at each node.
+The two children can follow exactly the same convention at every depth.
+The argument covers writes that stay within the assigned subspaces.
+A call that uses \texttt{goto} to write elsewhere needs a separate
+argument for those writes.
+
 \section{Programs}
 \label{sec:programs}
 
